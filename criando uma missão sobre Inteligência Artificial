@@ -1,0 +1,193 @@
+import React, { useState } from 'react';
+
+// ======================================================
+// 1. Crie uma lista de objetos usando JavaScript
+// Esta lista contém objetos com propriedades 'nome' e 'descricao'.
+// ======================================================
+const personagens = [
+{ nome: 'Elfos', descricao: 'Povo sábio e imortal da floresta.' },
+{ nome: 'Anões', descricao: 'Construtores habilidosos e valentes guerreiros.' },
+{ nome: 'Orcs', descricao: 'Criaturas fortes e ferozes, com grande poder de combate.' },
+{ nome: 'Dragões', descricao: 'Senhores dos céus e guardiões de vastas riquezas.' },
+{ nome: 'Magos', descricao: 'Detentores de conhecimento ancestral e magia poderosa.' },
+];
+const adjetivos = ['Sombrios', 'Ancestrais', 'Luminosos', 'Guerreiros', 'Místicos'];
+
+// ======================================================
+// Use funções para dividir problemas grandes em problemas menores
+// Esta função escolhe um item aleatoriamente de qualquer array.
+// ======================================================
+const escolherAleatorio = (array) => {
+const indiceAleatorio = Math.floor(Math.random() * array.length);
+return array[indiceAleatorio];
+};
+
+const App = () => {
+// Estado para armazenar as informações dinâmicas da aplicação
+const [personagemGerado, setPersonagemGerado] = useState(null);
+const [nomesUsados, setNomesUsados] = useState([]);
+const [buscaResultado, setBuscaResultado] = useState('');
+const [nomeFormatado, setNomeFormatado] = useState('');
+const [reflexaoAI, setReflexaoAI] = useState('');
+const [salvo, setSalvo] = useState(false);
+
+// Lógica principal de geração de personagens
+const gerarPersonagemDetalhado = () => {
+let nomeCompleto;
+let personagemAleatorio;
+
+// Condicionais: O laço 'do...while' garante que o nome gerado seja único.
+do {
+personagemAleatorio = escolherAleatorio(personagens);
+const adjetivoAleatorio = escolherAleatorio(adjetivos);
+nomeCompleto = `${personagemAleatorio.nome} ${adjetivoAleatorio}`;
+} while (nomesUsados.includes(nomeCompleto));
+
+setNomesUsados(prev => [...prev, nomeCompleto]);
+setPersonagemGerado({
+nomeCompleto: nomeCompleto,
+descricao: personagemAleatorio.descricao
+});
+};
+
+// Condição de parada com "for of"
+const buscarNomeComLetra = (letra) => {
+setBuscaResultado('');
+let nomeEncontrado = false;
+
+// O 'for of' itera sobre os objetos da lista 'personagens'
+for (const personagem of personagens) {
+if (personagem.nome.includes(letra)) {
+setBuscaResultado(`Encontrei um nome com a letra "${letra}": ${personagem.nome}`);
+nomeEncontrado = true;
+break; // Condição de parada: encerra o laço
+}
+}
+
+if (!nomeEncontrado) {
+setBuscaResultado(`Nenhum nome com a letra "${letra}" foi encontrado.`);
+}
+};
+
+// Método 'replace' para formatação de string
+const formatarNome = () => {
+if (personagemGerado) {
+const novoNomeFormatado = personagemGerado.nomeCompleto.replace(' ', '-');
+setNomeFormatado(novoNomeFormatado);
+} else {
+setNomeFormatado('Nenhum nome para formatar.');
+}
+};
+
+const salvarReflexao = () => {
+console.log("Reflexão salva:", reflexaoAI);
+setSalvo(true);
+setTimeout(() => setSalvo(false), 3000);
+};
+
+// ======================================================
+// Aplique métodos de JavaScript para manipular o DOM
+// O React gerencia o DOM, atualizando a interface quando
+// os estados são modificados pelas interações do usuário.
+// ======================================================
+return (
+<div className="min-h-screen bg-gray-900 text-white flex flex-col items-center justify-center p-4">
+<div className="bg-gray-800 p-8 rounded-xl shadow-lg w-full max-w-2xl">
+<h1 className="text-3xl font-bold mb-6 text-center text-red-400">
+Gerador de Personagens e Reflexão sobre IA
+</h1>
+
+{/* Seção 1: Geração de Personagens */}
+<div className="mb-8">
+<h2 className="text-2xl font-semibold mb-4 border-b border-gray-600 pb-2">1. Gerar e Manipular Personagens</h2>
+<p className="mb-4 text-gray-300">
+Clique para gerar um personagem com nome único e descrição.
+</p>
+<button
+onClick={gerarPersonagemDetalhado}
+className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105"
+>
+Gerar Personagem
+</button>
+{personagemGerado && (
+<div className="mt-4 text-center">
+<p className="text-2xl font-bold text-yellow-400">{personagemGerado.nomeCompleto}</p>
+<p className="text-lg italic text-gray-300 mt-2">{personagemGerado.descricao}</p>
+</div>
+)}
+</div>
+
+{/* Seção 2: Busca com "for of" */}
+<div className="mb-8">
+<p className="mb-4 text-gray-300">
+Clique para buscar um nome que contenha a letra "ã".
+</p>
+<button
+onClick={() => buscarNomeComLetra('ã')}
+className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105"
+>
+Buscar com "for of"
+</button>
+{buscaResultado && (
+<p className="mt-4 text-center text-lg italic text-purple-300">
+{buscaResultado}
+</p>
+)}
+</div>
+
+{/* Seção 3: Formatação com 'replace' */}
+<div className="mb-8">
+<p className="mb-4 text-gray-300">
+Formate o último nome gerado.
+</p>
+<button
+onClick={formatarNome}
+className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+disabled={!personagemGerado}
+>
+Formatar Nome com 'replace'
+</button>
+{nomeFormatado && (
+<p className="mt-4 text-center text-xl text-green-300">
+Nome Original: <span className="font-bold text-white">{personagemGerado.nomeCompleto}</span>
+<br/>
+Nome Formatado: <span className="font-bold text-white">{nomeFormatado}</span>
+</p>
+)}
+</div>
+
+{/* ======================================================
+// 4. Reflita sobre o uso de Inteligência Artificial
+// ====================================================== */}
+<div>
+<h2 className="text-2xl font-semibold mb-4 border-b border-gray-600 pb-2">2. Reflexão sobre IA na Escola</h2>
+<p className="mb-4 text-gray-300">
+Pense em como a Inteligência Artificial pode impactar a educação.
+</p>
+<textarea
+value={reflexaoAI}
+onChange={(e) => setReflexaoAI(e.target.value)}
+className="w-full h-48 p-3 bg-gray-700 text-white rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+placeholder="Escreva sua reflexão aqui. O que você acha dos benefícios e desafios da IA na escola?"
+></textarea>
+</div>
+
+<div className="mt-6 text-center">
+<button
+onClick={salvarReflexao}
+className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105"
+>
+Salvar Reflexão
+</button>
+{salvo && (
+<p className="mt-4 text-green-400 font-semibold">
+Reflexão salva com sucesso!
+</p>
+)}
+</div>
+</div>
+</div>
+);
+};
+
+export default App;
